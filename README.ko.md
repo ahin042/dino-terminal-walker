@@ -1,5 +1,7 @@
 # Dino Walker
 
+<img width=100% height=100% alt="Dino Walker" src="https://github.com/user-attachments/assets/051182f6-e5c6-4579-a8fb-1667e0a6f6f4" />
+
 [English](README.md) | **한국어**
 
 IDE 터미널 상단 가장자리를 따라 작은 픽셀 공룡이 좌우로 걸어 다니게 해 주는 JetBrains IDE 플러그인입니다
