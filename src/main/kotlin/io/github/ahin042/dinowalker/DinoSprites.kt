@@ -19,6 +19,10 @@ internal object DinoSprites {
     const val DINO_HEIGHT = 47
     const val METEOR_SIZE = 24
 
+    /** The Santa hat image is as wide as the dino and starts [HAT_OVERHANG] px above the dino's image. */
+    const val HAT_HEIGHT = 22
+    const val HAT_OVERHANG = 8
+
     /** Scale factor at or above which the `@2x` images are used (see ASSETS.md). */
     private const val HIDPI_THRESHOLD = 1.5f
 
@@ -38,6 +42,8 @@ internal object DinoSprites {
         METEOR_2("meteor_frame2"),
         METEOR_REV_1("meteor_rev_frame1"),
         METEOR_REV_2("meteor_rev_frame2"),
+        SANTA_HAT_RIGHT("santa_hat"),
+        SANTA_HAT_LEFT("santa_hat_left"),
     }
 
     private val cache = HashMap<String, BufferedImage?>()
