@@ -36,15 +36,18 @@ class DinoProjectService(private val project: Project, private val scope: Corout
     /** Directory exported to the shell as `DINO_WALKER_STATE_DIR`; null if it could not be created. */
     val stateDir: Path? by lazy { DinoShellFiles.projectStateDir(project.locationHash) }
 
-    /** Starts (or restarts) the walk on top of the Terminal tool window. Safe to call from any thread. */
-    fun start() = onEdt {
+    /**
+     * Starts (or restarts) the walk on top of the Terminal tool window, with a Santa hat if [santa].
+     * Safe to call from any thread.
+     */
+    fun start(santa: Boolean = false) = onEdt {
         val terminal = terminalToolWindow()
         if (terminal != null && !terminal.isVisible) {
             // e.g. `Dino: Start` from Find Action while the terminal is closed: the dino needs its ground.
-            terminal.show { overlay().start() }
+            terminal.show { overlay().start(santa) }
         }
         else {
-            overlay().start()
+            overlay().start(santa)
         }
     }
 
@@ -79,6 +82,7 @@ class DinoProjectService(private val project: Project, private val scope: Corout
         when (val command = takeCommand(file)) {
             null -> Unit
             "start" -> start()
+            "santa" -> start(santa = true)
             "exit", "stop" -> exit()
             else -> LOG.info("Dino Walker: ignoring unknown command '$command'")
         }

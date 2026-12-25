@@ -5,6 +5,8 @@ import com.intellij.openapi.diagnostic.logger
 import com.intellij.util.ui.JBUI
 import io.github.ahin042.dinowalker.DinoSprites.DINO_HEIGHT
 import io.github.ahin042.dinowalker.DinoSprites.DINO_WIDTH
+import io.github.ahin042.dinowalker.DinoSprites.HAT_HEIGHT
+import io.github.ahin042.dinowalker.DinoSprites.HAT_OVERHANG
 import io.github.ahin042.dinowalker.DinoSprites.METEOR_SIZE
 import io.github.ahin042.dinowalker.DinoSprites.Sprite
 import java.awt.Component
@@ -62,6 +64,7 @@ internal class DinoOverlay(private val groundProvider: () -> JComponent?) : JCom
     private var legFrameElapsed = 0.0
     private var legFrame = 0
     private var dinoVisible = true
+    private var santaHat = false
 
     // Jumping (heights in px above the ground, velocities in px per 60 fps frame, both positive = up)
     private var jumping = false
@@ -131,9 +134,16 @@ internal class DinoOverlay(private val groundProvider: () -> JComponent?) : JCom
         reachedMinJumpHeight = false
     }
 
-    /** Starts walking from the left edge. Also revives the dino if the meteor animation is running. */
-    fun start() {
+    /**
+     * Starts walking from the left edge. Also revives the dino if the meteor animation is running. A dino
+     * that is already walking keeps going and only puts its Santa hat on or takes it off.
+     */
+    fun start(santa: Boolean = false) {
         if (disposed) return
+        if (santaHat != santa) {
+            santaHat = santa
+            repaint()
+        }
         if (state != State.WALKING) beginWalking()
         sync()
     }
@@ -211,7 +221,7 @@ internal class DinoOverlay(private val groundProvider: () -> JComponent?) : JCom
         if (panelBounds.width <= 0) return null
         val top = maxOf(0, panelBounds.y - OVERLAY_HEIGHT)
         // If there is no room above the terminal (it fills the window), stand on its first rows instead.
-        val height = maxOf(panelBounds.y - top, DINO_HEIGHT)
+        val height = maxOf(panelBounds.y - top, if (santaHat) DINO_HEIGHT + HAT_OVERHANG else DINO_HEIGHT)
         return Placement(layeredPane, Rectangle(panelBounds.x, top, panelBounds.width, height), height)
     }
 
@@ -363,7 +373,11 @@ internal class DinoOverlay(private val groundProvider: () -> JComponent?) : JCom
         }
     }
 
-    private fun dinoBounds() = Rectangle(dinoX.roundToInt(), dinoY(), DINO_WIDTH, DINO_HEIGHT)
+    /** The dino on screen, including its hat if it wears one. */
+    private fun dinoBounds(): Rectangle {
+        val overhang = if (santaHat) HAT_OVERHANG else 0
+        return Rectangle(dinoX.roundToInt(), dinoY() - overhang, DINO_WIDTH, DINO_HEIGHT + overhang)
+    }
 
     private fun spriteArea(): Rectangle? {
         var area: Rectangle? = null
@@ -455,6 +469,12 @@ internal class DinoOverlay(private val groundProvider: () -> JComponent?) : JCom
                 DinoSprites.get(sprite, this)?.let {
                     g2.drawImage(it, dinoX.roundToInt(), dinoY(), DINO_WIDTH, DINO_HEIGHT, null)
                 }
+                if (santaHat) {
+                    val hat = if (movingRight) Sprite.SANTA_HAT_RIGHT else Sprite.SANTA_HAT_LEFT
+                    DinoSprites.get(hat, this)?.let {
+                        g2.drawImage(it, dinoX.roundToInt(), dinoY() - HAT_OVERHANG, DINO_WIDTH, HAT_HEIGHT, null)
+                    }
+                }
             }
             if (state == State.DYING && meteorVisible) {
                 val sprite = when {
@@ -488,8 +508,8 @@ internal class DinoOverlay(private val groundProvider: () -> JComponent?) : JCom
         /** Position update period (~60 fps). */
         const val TICK_MS = 16
 
-        /** Room above the terminal: the dino plus the highest double jump. */
-        private const val OVERLAY_HEIGHT = DINO_HEIGHT + 180
+        /** Room above the terminal: the dino, its Santa hat and the highest double jump. */
+        private const val OVERLAY_HEIGHT = DINO_HEIGHT + HAT_OVERHANG + 180
         private const val METEOR_DROP_HEIGHT = 100.0
         private const val MAX_JUMPS = 2
         private const val MAX_HEADER_HEIGHT = 80
