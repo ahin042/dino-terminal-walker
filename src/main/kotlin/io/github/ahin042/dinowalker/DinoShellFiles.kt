@@ -13,9 +13,9 @@ import java.nio.file.attribute.PosixFilePermissions
  * `<java.io.tmpdir>/dino-walker-<user>/`:
  *
  * ```
- * shell/dino-init.sh        shell functions (exit/start/dino), safe to `source` from an rc file
+ * shell/dino-init.sh        shell functions (exit/start/santa/dino), safe to `source` from an rc file
  * shell/dino-jediterm.sh    entry point passed to the IDE terminal through JEDITERM_SOURCE
- * shell/bin/dino            `dino start` / `dino exit` for any POSIX shell
+ * shell/bin/dino            `dino start` / `dino santa` / `dino exit` for any POSIX shell
  * shell/bin/dino.bat        the same for cmd.exe / PowerShell
  * projects/<hash>/command   written by the shell, read and deleted by the IDE
  * ```

@@ -1,9 +1,10 @@
 #!/bin/sh
-# Dino Walker: `dino start` / `dino exit` (works in any POSIX shell inside the IDE terminal).
+# Dino Walker: `dino start` / `dino santa` / `dino exit` (works in any POSIX shell inside the IDE terminal).
 case "${1-}" in
   start) cmd=start ;;
+  santa) cmd=santa ;;
   exit|stop) cmd=exit ;;
-  *) printf 'usage: dino start | dino exit\n' >&2; exit 2 ;;
+  *) printf 'usage: dino start | dino santa | dino exit\n' >&2; exit 2 ;;
 esac
 if [ -z "${DINO_WALKER_STATE_DIR-}" ] || [ ! -d "$DINO_WALKER_STATE_DIR" ]; then
   printf 'dino: not connected to the IDE (open a new terminal tab, or use Find Action: Dino: Start)\n' >&2
