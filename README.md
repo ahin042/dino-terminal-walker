@@ -38,6 +38,17 @@ Requirements: JDK 21. The Gradle wrapper downloads everything else.
 | `exit dino`         | The dinosaur stops, a meteor falls, and it blinks three times before disappearing. |
 | Click the dino      | It jumps, using the original game's jump physics. Click again in mid-air to double jump. |
 
+<table>
+<tr>
+<td align="center"><img width="320" alt="start dino" src="docs/images/start-dino.gif" /><br/><code>start dino</code></td>
+<td align="center"><img width="320" alt="santa dino" src="docs/images/santa-dino.gif" /><br/><code>santa dino</code></td>
+</tr>
+<tr>
+<td align="center"><img width="320" alt="Click to jump" src="docs/images/jump-dino.gif" /><br/>Click to jump</td>
+<td align="center"><img width="320" alt="exit dino" src="docs/images/exit-dino.gif" /><br/><code>exit dino</code></td>
+</tr>
+</table>
+
 ## Shell setup fallback
 
 If `start dino` / `exit dino` are not recognized (for example, if you turned off the IDE's shell integration under
@@ -72,3 +83,5 @@ work without this setup.
   same MIT License as the plugin code.
 - **Santa hat** (`src/main/resources/assets/santa_hat*.png`): created for this project and distributed under the same
   MIT License as the plugin code. It is a separate image drawn over the unmodified dino sprites.
+- **README animations** (`docs/images/*.gif`): illustrations composed from the sprites above, not IDE screenshots.
+  The same licenses apply.

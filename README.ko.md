@@ -38,6 +38,17 @@ IDE 터미널에 `start dino`를 입력하면 공룡이 나타납니다. `exit d
 | 디노 클릭| 원작 게임의 점프 물리로 점프합니다. 공중에서 한 번 더 클릭하면 2단 점프합니다. |
 
 
+<table>
+<tr>
+<td align="center"><img width="320" alt="start dino" src="docs/images/start-dino.gif" /><br/><code>start dino</code></td>
+<td align="center"><img width="320" alt="santa dino" src="docs/images/santa-dino.gif" /><br/><code>santa dino</code></td>
+</tr>
+<tr>
+<td align="center"><img width="320" alt="클릭해서 점프" src="docs/images/jump-dino.gif" /><br/>클릭해서 점프</td>
+<td align="center"><img width="320" alt="exit dino" src="docs/images/exit-dino.gif" /><br/><code>exit dino</code></td>
+</tr>
+</table>
+
 ## 셸 설정 대체 방법
 
 `start dino` / `exit dino`가 인식되지 않는 경우(예: **Settings → Tools → Terminal**에서 IDE의 셸 통합을 꺼 둔 경우,
@@ -69,4 +80,5 @@ IDE 터미널 밖에서는 아무 일도 하지 않습니다. `dino start` / `di
   플러그인 코드와 동일한 MIT 라이선스로 배포됩니다.
 - **산타모자** (`src/main/resources/assets/santa_hat*.png`): 이 프로젝트를 위해 직접 만든 것이며,
   플러그인 코드와 동일한 MIT 라이선스로 배포됩니다. 수정하지 않은 공룡 스프라이트 위에 별도 이미지로 겹쳐 그립니다.
-
+- **README 애니메이션** (`docs/images/*.gif`): 위 스프라이트를 합성해 만든 예시 그림이며 IDE 스크린샷이 아닙니다.
+  각 스프라이트의 라이선스가 그대로 적용됩니다.
