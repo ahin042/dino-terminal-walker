@@ -36,6 +36,7 @@ intellijPlatform {
         id = "io.github.ahin042.dinowalker"
         name = "Dino Walker"
         version = providers.gradleProperty("version")
+        changeNotes = "Added <code>santa dino</code>: the dinosaur wears a Santa hat."
         ideaVersion {
             sinceBuild = "242"
             untilBuild = provider { null }
