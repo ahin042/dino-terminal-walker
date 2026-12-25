@@ -34,6 +34,7 @@ Requirements: JDK 21. The Gradle wrapper downloads everything else.
 | In the IDE terminal | What happens |
 |---------------------|---|
 | `start dino`        | A dinosaur appears above the Terminal tool window and starts walking. |
+| `santa dino`        | The same dinosaur, wearing a Santa hat. Type `start dino` to take the hat off. |
 | `exit dino`         | The dinosaur stops, a meteor falls, and it blinks three times before disappearing. |
 | Click the dino      | It jumps, using the original game's jump physics. Click again in mid-air to double jump. |
 
@@ -47,8 +48,8 @@ If `start dino` / `exit dino` are not recognized (for example, if you turned off
 [ -n "$DINO_WALKER_INIT" ] && . "$DINO_WALKER_INIT"
 ```
 
-It does nothing outside the IDE terminal. `dino start` / `dino exit` and the Find Action entries work without this
-setup.
+It does nothing outside the IDE terminal. `dino start` / `dino santa` / `dino exit` and the Find Action entries
+work without this setup.
 
 ## Build
 
@@ -69,3 +70,5 @@ setup.
   plugin renders exactly those pixels as transparent.
 - **Meteor sprites** (`src/main/resources/assets/meteor_*.png`): created for this project and distributed under the
   same MIT License as the plugin code.
+- **Santa hat** (`src/main/resources/assets/santa_hat*.png`): created for this project and distributed under the same
+  MIT License as the plugin code. It is a separate image drawn over the unmodified dino sprites.

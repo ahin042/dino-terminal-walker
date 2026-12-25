@@ -7,8 +7,9 @@
     <p>A tiny pixel dino walks back and forth along the top edge of your terminal.</p>
     <ul>
       <li>Type <code>start dino</code> in the IDE terminal to bring it out.</li>
+      <li>Type <code>santa dino</code> to bring it out in a Santa hat.</li>
       <li>Type <code>exit dino</code> and a meteor takes care of it.</li>
-      <li><code>dino start</code> / <code>dino exit</code> and the <b>Dino: Start</b> / <b>Dino: Stop</b>
+      <li><code>dino start</code> / <code>dino santa</code> / <code>dino exit</code> and the <b>Dino: Start</b> / <b>Dino: Stop</b>
           actions (Find Action) work in any shell.</li>
     </ul>
     <p>Dino sprites are taken from the Chromium project (inspired by the Chromium offline page) and are

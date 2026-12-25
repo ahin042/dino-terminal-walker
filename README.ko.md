@@ -33,6 +33,7 @@ IDE 터미널에 `start dino`를 입력하면 공룡이 나타납니다. `exit d
 | IDE 터미널에서   | 동작 |
 |-------------|---|
 | `start dino` | 터미널 도구 창 위에 공룡이 나타나 걷기 시작합니다. |
+| `santa dino` | 산타모자를 쓴 공룡이 나타납니다. `start dino`를 입력하면 모자를 벗습니다. |
 | `exit dino` | 공룡이 멈추고, 운석이 떨어지고, 세 번 깜빡인 뒤 사라집니다. |
 | 디노 클릭| 원작 게임의 점프 물리로 점프합니다. 공중에서 한 번 더 클릭하면 2단 점프합니다. |
 
@@ -46,7 +47,7 @@ IDE 터미널에 `start dino`를 입력하면 공룡이 나타납니다. `exit d
 [ -n "$DINO_WALKER_INIT" ] && . "$DINO_WALKER_INIT"
 ```
 
-IDE 터미널 밖에서는 아무 일도 하지 않습니다. `dino start` / `dino exit`와 Find Action 항목은 이 설정 없이도
+IDE 터미널 밖에서는 아무 일도 하지 않습니다. `dino start` / `dino santa` / `dino exit`와 Find Action 항목은 이 설정 없이도
 동작합니다.
 
 ## 빌드
@@ -66,4 +67,6 @@ IDE 터미널 밖에서는 아무 일도 하지 않습니다. `dino start` / `di
   픽셀이 몇 개 들어 있는데, 브라우저에서는 페이지 배경과 섞여 보이므로 플러그인은 정확히 그 픽셀들을 투명하게 그립니다.
 - **운석 스프라이트** (`src/main/resources/assets/meteor_*.png`): 이 프로젝트를 위해 직접 만든 것이며,
   플러그인 코드와 동일한 MIT 라이선스로 배포됩니다.
+- **산타모자** (`src/main/resources/assets/santa_hat*.png`): 이 프로젝트를 위해 직접 만든 것이며,
+  플러그인 코드와 동일한 MIT 라이선스로 배포됩니다. 수정하지 않은 공룡 스프라이트 위에 별도 이미지로 겹쳐 그립니다.
 
