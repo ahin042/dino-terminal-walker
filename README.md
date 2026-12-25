@@ -32,7 +32,7 @@ Requirements: JDK 21. The Gradle wrapper downloads everything else.
 |---------------------|---|
 | `start dino`        | A dinosaur appears above the Terminal tool window and starts walking. |
 | `exit dino`         | The dinosaur stops, a meteor falls, and it blinks three times before disappearing. |
-| Click the dino      | It jumps, using the original game's jump physics. |
+| Click the dino      | It jumps, using the original game's jump physics. Click again in mid-air to double jump. |
 
 ## Shell setup fallback
 

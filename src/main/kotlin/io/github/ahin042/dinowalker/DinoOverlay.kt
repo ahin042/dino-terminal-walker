@@ -68,6 +68,8 @@ internal class DinoOverlay(private val groundProvider: () -> JComponent?) : JCom
     private var jumpHeight = 0.0
     private var jumpVelocity = 0.0
     private var reachedMinJumpHeight = false
+    private var jumpCount = 0
+    private var jumpBaseHeight = 0.0 // height the current jump took off from (0 = ground)
 
     // Dying
     private var deathPhase = DeathPhase.FALLING
@@ -111,11 +113,20 @@ internal class DinoOverlay(private val groundProvider: () -> JComponent?) : JCom
     override fun contains(x: Int, y: Int): Boolean =
         state == State.WALKING && dinoVisible && dinoBounds().contains(x, y)
 
-    /** Jumps like the original T-Rex. Ignored while already in the air or not walking. */
+    /**
+     * Jumps like the original T-Rex, plus one more jump from mid-air. Ignored once [MAX_JUMPS] are used
+     * up (until the dino lands) or while not walking.
+     */
     fun jump() {
-        if (disposed || state != State.WALKING || jumping) return
-        jumping = true
-        jumpHeight = 0.0
+        if (disposed || state != State.WALKING) return
+        if (!jumping) {
+            jumping = true
+            jumpHeight = 0.0
+            jumpCount = 0
+        }
+        if (jumpCount >= MAX_JUMPS) return
+        jumpCount++
+        jumpBaseHeight = jumpHeight
         jumpVelocity = INITIAL_JUMP_VELOCITY
         reachedMinJumpHeight = false
     }
@@ -267,7 +278,8 @@ internal class DinoOverlay(private val groundProvider: () -> JComponent?) : JCom
         val bodyOffsetX = if (meteorTowardsRight) METEOR_BODY_RIGHT_X else METEOR_BODY_LEFT_X
         meteorEndX = dinoCenterX - bodyOffsetX
         meteorEndY = groundDinoY() + DINO_HIT_Y - METEOR_BODY_Y
-        meteorStartY = -METEOR_SIZE.toDouble() - 2.0
+        // The overlay is taller than the fall (room for the double jump), so measure from the ground.
+        meteorStartY = maxOf(0.0, groundDinoY() - METEOR_DROP_HEIGHT) - METEOR_SIZE - 2.0
         // The tail art is drawn at 45°, so travel at 45° as well.
         val drop = meteorEndY - meteorStartY
         meteorStartX = if (meteorTowardsRight) meteorEndX - drop else meteorEndX + drop
@@ -340,8 +352,9 @@ internal class DinoOverlay(private val groundProvider: () -> JComponent?) : JCom
         jumpHeight += (jumpVelocity * framesElapsed).roundToInt()
         jumpVelocity -= GRAVITY * framesElapsed
 
-        if (jumpHeight > MIN_JUMP_HEIGHT) reachedMinJumpHeight = true
-        if (jumpHeight > MAX_JUMP_HEIGHT && reachedMinJumpHeight && jumpVelocity > DROP_VELOCITY) {
+        val rise = jumpHeight - jumpBaseHeight
+        if (rise > MIN_JUMP_HEIGHT) reachedMinJumpHeight = true
+        if (rise > MAX_JUMP_HEIGHT && reachedMinJumpHeight && jumpVelocity > DROP_VELOCITY) {
             jumpVelocity = DROP_VELOCITY
         }
         if (jumpHeight <= 0.0) {
@@ -475,8 +488,10 @@ internal class DinoOverlay(private val groundProvider: () -> JComponent?) : JCom
         /** Position update period (~60 fps). */
         const val TICK_MS = 16
 
-        /** Room above the terminal: the dino plus the meteor's fall. */
-        private const val OVERLAY_HEIGHT = DINO_HEIGHT + 100
+        /** Room above the terminal: the dino plus the highest double jump. */
+        private const val OVERLAY_HEIGHT = DINO_HEIGHT + 180
+        private const val METEOR_DROP_HEIGHT = 100.0
+        private const val MAX_JUMPS = 2
         private const val MAX_HEADER_HEIGHT = 80
         private const val MAX_SIDE_INSETS = 40
         private const val MAX_STEP_MS = 250.0
