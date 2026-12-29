@@ -1,5 +1,6 @@
 package io.github.ahin042.dinowalker
 
+import com.intellij.openapi.application.PathManager
 import com.intellij.openapi.diagnostic.logger
 import com.intellij.openapi.util.SystemInfo
 import java.io.IOException
@@ -13,11 +14,11 @@ import java.nio.file.attribute.PosixFilePermissions
  * `<java.io.tmpdir>/dino-walker-<user>/`:
  *
  * ```
- * shell/dino-init.sh        shell functions (exit/start/santa/dino), safe to `source` from an rc file
- * shell/dino-jediterm.sh    entry point passed to the IDE terminal through JEDITERM_SOURCE
- * shell/bin/dino            `dino start` / `dino santa` / `dino exit` for any POSIX shell
- * shell/bin/dino.bat        the same for cmd.exe / PowerShell
- * projects/<hash>/command   written by the shell, read and deleted by the IDE
+ * shell/dino-init.sh              shell functions (exit/start/santa/dino), safe to `source` from an rc file
+ * shell/dino-jediterm.sh          entry point passed to the IDE terminal through JEDITERM_SOURCE
+ * shell/bin/dino                  `dino start` / `dino santa` / `dino exit` for any POSIX shell
+ * shell/bin/dino.bat              the same for cmd.exe / PowerShell
+ * projects/<hash>-<ide>/command   written by the shell, read and deleted by the IDE
  * ```
  */
 internal object DinoShellFiles {
@@ -64,10 +65,20 @@ internal object DinoShellFiles {
         }
     }
 
-    /** Per-project directory the shell writes its `command` file into. */
+    /**
+     * Identifies this IDE among the ones running side by side. A config directory is locked by a single
+     * IDE process, and it stays the same across restarts, so no stale directories pile up.
+     */
+    private val ideId: String by lazy { Integer.toHexString(PathManager.getConfigPath().hashCode()) }
+
+    /**
+     * Directory the shell writes its `command` file into. Separate for each project and IDE: the same
+     * project may be open in two IDEs, and only the one that owns the terminal must see the command.
+     */
     fun projectStateDir(projectHash: String): Path? {
         return try {
-            createPrivateDirectories(baseDir.resolve("projects").resolve(projectHash.replace(Regex("[^A-Za-z0-9._-]"), "_")))
+            val projectId = projectHash.replace(Regex("[^A-Za-z0-9._-]"), "_")
+            createPrivateDirectories(baseDir.resolve("projects").resolve("$projectId-$ideId"))
         }
         catch (e: Exception) {
             LOG.warn("Dino Walker: could not create the state directory", e)
