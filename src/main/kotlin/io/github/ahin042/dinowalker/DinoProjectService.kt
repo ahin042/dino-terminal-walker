@@ -8,8 +8,11 @@ import com.intellij.openapi.diagnostic.logger
 import com.intellij.openapi.project.Project
 import com.intellij.openapi.util.Disposer
 import com.intellij.openapi.wm.ToolWindow
+import com.intellij.openapi.wm.ToolWindowAnchor
 import com.intellij.openapi.wm.ToolWindowManager
+import com.intellij.openapi.wm.ToolWindowType
 import com.intellij.openapi.wm.WindowManager
+import com.intellij.openapi.wm.ex.ToolWindowManagerListener
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -22,13 +25,16 @@ import javax.swing.JComponent
 
 /**
  * Per-project controller: owns the command-file poller and the [DinoOverlay] that walks on this project's
- * Terminal tool window. Each project gets its own state directory, so terminals of different projects
- * never talk to the wrong dino.
+ * bottom tool windows (Terminal, Run, Debug, CMake, ...). Each project gets its own state directory, so
+ * terminals of different projects never talk to the wrong dino.
  */
 @Service(Service.Level.PROJECT)
 class DinoProjectService(private val project: Project, private val scope: CoroutineScope) : Disposable {
 
     private var overlay: DinoOverlay? = null
+
+    /** Tool window the dino stands on, or stood on last. Only used on the EDT. */
+    private var groundWindowId: String? = null
 
     @Volatile
     private var pollJob: Job? = null
@@ -37,13 +43,14 @@ class DinoProjectService(private val project: Project, private val scope: Corout
     val stateDir: Path? by lazy { DinoShellFiles.projectStateDir(project.locationHash) }
 
     /**
-     * Starts (or restarts) the walk on top of the Terminal tool window, with a Santa hat if [santa].
+     * Starts (or restarts) the walk on top of the current bottom tool window, with a Santa hat if [santa].
      * Safe to call from any thread.
      */
     fun start(santa: Boolean = false) = onEdt {
-        val terminal = terminalToolWindow()
-        if (terminal != null && !terminal.isVisible) {
-            // e.g. `Dino: Start` from Find Action while the terminal is closed: the dino needs its ground.
+        updateGroundWindow()
+        val terminal = toolWindow(TERMINAL_TOOL_WINDOW_ID)
+        if (terminal != null && groundWindow() == null) {
+            // e.g. `Dino: Start` from Find Action while everything is closed: the dino needs its ground.
             terminal.show { overlay().start(santa) }
         }
         else {
@@ -94,23 +101,46 @@ class DinoProjectService(private val project: Project, private val scope: Corout
         overlay ?: DinoOverlay(::groundComponent).also {
             overlay = it
             Disposer.register(this, it)
+            project.messageBus.connect(it).subscribe(ToolWindowManagerListener.TOPIC, object : ToolWindowManagerListener {
+                override fun stateChanged(toolWindowManager: ToolWindowManager) = onEdt {
+                    updateGroundWindow()
+                    it.groundChanged()
+                }
+            })
         }
 
     /**
-     * What the dino stands on: the Terminal tool window while it is shown, otherwise (an IDE without the
-     * Terminal plugin) the status bar. Returns null while the terminal is hidden; the overlay then keeps
-     * watching the component it already has and resumes when that one is shown again.
+     * What the dino stands on: a visible bottom tool window, or the status bar in an IDE without the
+     * Terminal plugin. Returns null while there is none; the overlay then waits for the next one.
+     * Called on every animation tick, so it only searches when the current window is gone.
      */
     private fun groundComponent(): JComponent? {
         if (project.isDisposed) return null
-        val terminal = terminalToolWindow()
-        if (terminal != null) return if (terminal.isVisible) terminal.component else null
+        if (groundWindow() == null) updateGroundWindow()
+        groundWindow()?.let { return it.component }
+        if (toolWindow(TERMINAL_TOOL_WINDOW_ID) != null) return null
         return WindowManager.getInstance().getIdeFrame(project)?.statusBar?.component
     }
 
-    private fun terminalToolWindow(): ToolWindow? {
+    private fun groundWindow(): ToolWindow? = groundWindowId?.let(::toolWindow)?.takeIf(::canStandOn)
+
+    private fun updateGroundWindow() {
+        if (project.isDisposed) return
+        val manager = ToolWindowManager.getInstance(project)
+        val available = manager.toolWindowIdSet.filter { id -> manager.getToolWindow(id)?.let(::canStandOn) == true }
+        // Nothing open: remember the last window.
+        pickGround(available, manager.activeToolWindowId, groundWindowId)?.let { groundWindowId = it }
+    }
+
+    /** Docked at the bottom of the IDE window. The Terminal counts wherever the user has moved it. */
+    private fun canStandOn(window: ToolWindow): Boolean =
+        window.isVisible && (window.id == TERMINAL_TOOL_WINDOW_ID ||
+            window.anchor == ToolWindowAnchor.BOTTOM &&
+            (window.type == ToolWindowType.DOCKED || window.type == ToolWindowType.SLIDING))
+
+    private fun toolWindow(id: String): ToolWindow? {
         if (project.isDisposed) return null
-        return ToolWindowManager.getInstance(project).getToolWindow(TERMINAL_TOOL_WINDOW_ID)
+        return ToolWindowManager.getInstance(project).getToolWindow(id)
     }
 
     private fun onEdt(action: () -> Unit) {
@@ -149,6 +179,13 @@ class DinoProjectService(private val project: Project, private val scope: Corout
         const val COMMAND_FILE_NAME = "command"
         const val POLL_INTERVAL_MS = 150L
         private const val TERMINAL_TOOL_WINDOW_ID = "Terminal"
+
+        /**
+         * The focused window wins; otherwise the dino stays where it is, and only then falls back to the
+         * Terminal or whichever window is open.
+         */
+        internal fun pickGround(available: Collection<String>, active: String?, current: String?): String? =
+            listOf(active, current, TERMINAL_TOOL_WINDOW_ID).firstOrNull { it in available } ?: available.firstOrNull()
 
         fun getInstance(project: Project): DinoProjectService = project.service()
     }
