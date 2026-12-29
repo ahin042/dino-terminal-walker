@@ -186,9 +186,11 @@ internal class DinoOverlay(private val groundProvider: () -> JComponent?) : JCom
             return
         }
 
+        val available = groundProvider()
         // The meteor is already aimed at the dino, so a dying dino stays on the window it is on.
-        val current = if (state == State.DYING) ground else groundProvider() ?: ground
-        observe(current)
+        val current = if (state == State.DYING && available != null) ground else available
+        // With nothing to stand on, hide but keep watching the last ground: it may be shown again.
+        observe(current ?: ground)
         val placement = current?.takeIf { it.isShowing }?.let(::placementOver)
         if (placement == null) {
             timer.stop()
