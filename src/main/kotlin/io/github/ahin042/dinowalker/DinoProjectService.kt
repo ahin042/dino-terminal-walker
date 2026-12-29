@@ -51,7 +51,11 @@ class DinoProjectService(private val project: Project, private val scope: Corout
         val terminal = toolWindow(TERMINAL_TOOL_WINDOW_ID)
         if (terminal != null && groundWindow() == null) {
             // e.g. `Dino: Start` from Find Action while everything is closed: the dino needs its ground.
-            terminal.show { overlay().start(santa) }
+            terminal.show {
+                // On the first start nobody was listening yet when the terminal opened.
+                updateGroundWindow()
+                overlay().start(santa)
+            }
         }
         else {
             overlay().start(santa)
