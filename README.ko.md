@@ -4,7 +4,8 @@
 
 [English](README.md) | **한국어**
 
-IDE 터미널 상단 가장자리를 따라 작은 픽셀 공룡이 좌우로 걸어 다니게 해 주는 JetBrains IDE 플러그인입니다
+터미널, 실행, 디버그, CMake 등 IDE 하단 도구 창의 상단 가장자리를 따라 작은 픽셀 공룡이 좌우로 걸어 다니게 해 주는
+JetBrains IDE 플러그인입니다
 (IntelliJ IDEA, WebStorm 및 2024.2 이상의 모든 IntelliJ 기반 IDE).
 
 IDE 터미널에 `start dino`를 입력하면 공룡이 나타납니다. `exit dino`를 입력하면 운석이 알아서 처리해 줍니다.
@@ -32,7 +33,7 @@ IDE 터미널에 `start dino`를 입력하면 공룡이 나타납니다. `exit d
 
 | IDE 터미널에서   | 동작 |
 |-------------|---|
-| `start dino` | 터미널 도구 창 위에 공룡이 나타나 걷기 시작합니다. |
+| `start dino` | 하단 도구 창 위에 공룡이 나타나 걷기 시작합니다. |
 | `santa dino` | 산타모자를 쓴 공룡이 나타납니다. `start dino`를 입력하면 모자를 벗습니다. |
 | `exit dino` | 공룡이 멈추고, 운석이 떨어지고, 세 번 깜빡인 뒤 사라집니다. |
 | 디노 클릭| 원작 게임의 점프 물리로 점프합니다. 공중에서 한 번 더 클릭하면 2단 점프합니다. |
@@ -48,6 +49,9 @@ IDE 터미널에 `start dino`를 입력하면 공룡이 나타납니다. `exit d
 <td align="center"><img width="320" alt="exit dino" src="docs/images/exit-dino.gif" /><br/><code>exit dino</code></td>
 </tr>
 </table>
+
+공룡은 지금 열려 있는 하단 도구 창 위를 걷고, 다른 창으로 전환하면 따라 옮겨 갑니다. 하단에 창이 두 개 나란히 열려 있으면
+마지막으로 포커스한 창 위에 섭니다. 하단 도구 창을 모두 닫으면 숨었다가, 하나를 열면 다시 나타납니다.
 
 ## 셸 설정 대체 방법
 

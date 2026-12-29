@@ -27,7 +27,7 @@ import kotlin.math.roundToInt
 
 /**
  * A transparent, click-through layer in the IDE window's [JLayeredPane]. The dino walks along the top
- * edge of the "ground" component (the Terminal tool window) and the meteor falls from above it.
+ * edge of the "ground" component (a bottom tool window) and the meteor falls from above it.
  *
  * Everything here runs on the EDT: public methods are called from the EDT by [DinoProjectService],
  * and the only timer is a [javax.swing.Timer]. One 16 ms tick drives movement, leg animation and the
@@ -52,7 +52,7 @@ internal class DinoOverlay(private val groundProvider: () -> JComponent?) : JCom
     private var lastTickNanos = 0L
     private var disposed = false
 
-    /** The component whose showing state we watch (pause when the terminal is hidden, resume when shown). */
+    /** The component whose showing state we watch (pause when it is hidden, resume when shown). */
     private var ground: JComponent? = null
 
     /** Y of the ground line inside this overlay. */
@@ -162,6 +162,9 @@ internal class DinoOverlay(private val groundProvider: () -> JComponent?) : JCom
         beginDeath()
     }
 
+    /** Call when tool windows were opened, closed or switched: the dino may have to move to another one. */
+    fun groundChanged() = sync()
+
     override fun dispose() {
         disposed = true
         timer.stop()
@@ -171,7 +174,7 @@ internal class DinoOverlay(private val groundProvider: () -> JComponent?) : JCom
     }
 
     /**
-     * Brings the overlay in line with the ground: attach and position it while the terminal is showing,
+     * Brings the overlay in line with the ground: attach and position it while the ground is showing,
      * hide it and stop the timer while it is not.
      */
     private fun sync() {
@@ -183,8 +186,11 @@ internal class DinoOverlay(private val groundProvider: () -> JComponent?) : JCom
             return
         }
 
-        val current = groundProvider() ?: ground
-        observe(current)
+        val available = groundProvider()
+        // The meteor is already aimed at the dino, so a dying dino stays on the window it is on.
+        val current = if (state == State.DYING && available != null) ground else available
+        // With nothing to stand on, hide but keep watching the last ground: it may be shown again.
+        observe(current ?: ground)
         val placement = current?.takeIf { it.isShowing }?.let(::placementOver)
         if (placement == null) {
             timer.stop()
@@ -220,7 +226,7 @@ internal class DinoOverlay(private val groundProvider: () -> JComponent?) : JCom
         val panelBounds = SwingUtilities.convertRectangle(panel, Rectangle(0, 0, panel.width, panel.height), layeredPane)
         if (panelBounds.width <= 0) return null
         val top = maxOf(0, panelBounds.y - OVERLAY_HEIGHT)
-        // If there is no room above the terminal (it fills the window), stand on its first rows instead.
+        // If there is no room above the ground (it fills the window), stand on its first rows instead.
         val height = maxOf(panelBounds.y - top, if (santaHat) DINO_HEIGHT + HAT_OVERHANG else DINO_HEIGHT)
         return Placement(layeredPane, Rectangle(panelBounds.x, top, panelBounds.width, height), height)
     }
@@ -342,7 +348,7 @@ internal class DinoOverlay(private val groundProvider: () -> JComponent?) : JCom
                 State.IDLE -> Unit
             }
 
-            // Only repaint where sprites were and are: the overlay spans the whole terminal width.
+            // Only repaint where sprites were and are: the overlay spans the whole ground width.
             if (parent != null) {
                 val dirty = spriteArea()?.let { area -> before?.union(area) ?: area } ?: before
                 dirty?.let { repaint(it) }
@@ -508,7 +514,7 @@ internal class DinoOverlay(private val groundProvider: () -> JComponent?) : JCom
         /** Position update period (~60 fps). */
         const val TICK_MS = 16
 
-        /** Room above the terminal: the dino, its Santa hat and the highest double jump. */
+        /** Room above the ground: the dino, its Santa hat and the highest double jump. */
         private const val OVERLAY_HEIGHT = DINO_HEIGHT + HAT_OVERHANG + 180
         private const val METEOR_DROP_HEIGHT = 100.0
         private const val MAX_JUMPS = 2

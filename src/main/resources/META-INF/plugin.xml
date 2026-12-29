@@ -4,7 +4,8 @@
   <vendor url="https://github.com/ahin042">ahin042</vendor>
 
   <description><![CDATA[
-    <p>A tiny pixel dino walks back and forth along the top edge of your terminal.</p>
+    <p>A tiny pixel dino walks back and forth along the top edge of your bottom tool windows:
+       Terminal, Run, Debug, CMake and so on.</p>
     <ul>
       <li>Type <code>start dino</code> in the IDE terminal to bring it out.</li>
       <li>Type <code>santa dino</code> to bring it out in a Santa hat.</li>
@@ -24,7 +25,7 @@
     <action id="DinoWalker.Start"
             class="io.github.ahin042.dinowalker.DinoStartAction"
             text="Dino: Start"
-            description="Let the dino walk on top of the terminal"/>
+            description="Let the dino walk on top of the bottom tool window"/>
     <action id="DinoWalker.Stop"
             class="io.github.ahin042.dinowalker.DinoStopAction"
             text="Dino: Stop"
