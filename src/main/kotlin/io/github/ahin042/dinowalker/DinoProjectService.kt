@@ -112,11 +112,11 @@ class DinoProjectService(private val project: Project, private val scope: Corout
     /**
      * What the dino stands on: a visible bottom tool window, or the status bar in an IDE without the
      * Terminal plugin. Returns null while there is none; the overlay then waits for the next one.
-     * Called on every animation tick, so it only searches when the current window is gone.
+     * Called on every animation tick, so it does not search: [updateGroundWindow] does that when the
+     * state of a tool window changes.
      */
     private fun groundComponent(): JComponent? {
         if (project.isDisposed) return null
-        if (groundWindow() == null) updateGroundWindow()
         groundWindow()?.let { return it.component }
         if (toolWindow(TERMINAL_TOOL_WINDOW_ID) != null) return null
         return WindowManager.getInstance().getIdeFrame(project)?.statusBar?.component
