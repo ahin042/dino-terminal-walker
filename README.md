@@ -5,7 +5,8 @@
 
 **English** | [한국어](README.ko.md)
 
-A JetBrains IDE plugin that lets a tiny pixel dinosaur walk back and forth along the top edge of your IDE terminal
+A JetBrains IDE plugin that lets a tiny pixel dinosaur walk back and forth along the top edge of your IDE's bottom
+tool windows: Terminal, Run, Debug, CMake and so on
 (IntelliJ IDEA, WebStorm, and any IntelliJ-based IDE 2024.2 or newer).
 
 Type `start dino` in the IDE terminal and the dinosaur appears. Type `exit dino` and a meteor takes care of the rest.
@@ -33,7 +34,7 @@ Requirements: JDK 21. The Gradle wrapper downloads everything else.
 
 | In the IDE terminal | What happens |
 |---------------------|---|
-| `start dino`        | A dinosaur appears above the Terminal tool window and starts walking. |
+| `start dino`        | A dinosaur appears above the bottom tool window and starts walking. |
 | `santa dino`        | The same dinosaur, wearing a Santa hat. Type `start dino` to take the hat off. |
 | `exit dino`         | The dinosaur stops, a meteor falls, and it blinks three times before disappearing. |
 | Click the dino      | It jumps, using the original game's jump physics. Click again in mid-air to double jump. |
@@ -48,6 +49,10 @@ Requirements: JDK 21. The Gradle wrapper downloads everything else.
 <td align="center"><img width="320" alt="exit dino" src="docs/images/exit-dino.gif" /><br/><code>exit dino</code></td>
 </tr>
 </table>
+
+The dinosaur walks on whichever bottom tool window is open and follows you when you switch to another one. With two
+of them open side by side, it stands on the one you focused last. It hides while all of them are closed and comes back
+when you open one.
 
 ## Shell setup fallback
 
