@@ -2,7 +2,7 @@ package io.github.ahin042.dinowalker
 
 import com.intellij.openapi.Disposable
 import com.intellij.openapi.diagnostic.logger
-import com.intellij.util.ui.JBUI
+import com.intellij.openapi.wm.impl.InternalDecorator
 import io.github.ahin042.dinowalker.DinoSprites.DINO_HEIGHT
 import io.github.ahin042.dinowalker.DinoSprites.DINO_WIDTH
 import io.github.ahin042.dinowalker.DinoSprites.HAT_HEIGHT
@@ -20,7 +20,6 @@ import java.awt.event.MouseAdapter
 import java.awt.event.MouseEvent
 import javax.swing.JComponent
 import javax.swing.JLayeredPane
-import javax.swing.JRootPane
 import javax.swing.SwingUtilities
 import javax.swing.Timer
 import kotlin.math.roundToInt
@@ -224,6 +223,10 @@ internal class DinoOverlay(private val groundProvider: () -> JComponent?) : JCom
         val layeredPane = SwingUtilities.getRootPane(groundComponent)?.layeredPane ?: return null
         val panel = outerPanelOf(groundComponent)
         val panelBounds = SwingUtilities.convertRectangle(panel, Rectangle(0, 0, panel.width, panel.height), layeredPane)
+        // Without room for the dino between the IDE toolbar and the tool window (maximized, or docked at the
+        // side), stand on the window's first rows: the toolbar must stay visible and clickable.
+        val dinoHeight = if (santaHat) DINO_HEIGHT + HAT_OVERHANG else DINO_HEIGHT
+        if (panelBounds.y - toolWindowAreaTop(panel, layeredPane) < dinoHeight) panelBounds.y += dinoHeight
         if (panelBounds.width <= 0) return null
         val top = maxOf(0, panelBounds.y - OVERLAY_HEIGHT)
         // If there is no room above the ground (it fills the window), stand on its first rows instead.
@@ -232,20 +235,20 @@ internal class DinoOverlay(private val groundProvider: () -> JComponent?) : JCom
     }
 
     /**
-     * The tool window's content component sits below its header; climb to the panel that includes the
-     * header (same width, at most a header's height taller) so the dino stands on the window's top edge.
+     * The tool window's content component sits below its header; the decorator is the panel that holds both,
+     * so its top edge is the window's top edge. A window whose content is split has decorators nested inside
+     * its own one, hence the outermost. Anything else (the status bar) is its own panel.
      */
-    private fun outerPanelOf(component: JComponent): Component {
-        var panel: Component = component
-        var candidate = component.parent
-        while (candidate != null && candidate !is JRootPane && candidate !is JLayeredPane &&
-               candidate.height <= component.height + JBUI.scale(MAX_HEADER_HEIGHT) &&
-               candidate.width <= component.width + JBUI.scale(MAX_SIDE_INSETS)
-        ) {
-            panel = candidate
-            candidate = candidate.parent
-        }
-        return panel
+    private fun outerPanelOf(component: JComponent): Component =
+        generateSequence<Component>(component) { it.parent }.lastOrNull { it is InternalDecorator } ?: component
+
+    /**
+     * Top of the area that editors and docked tool windows share, right below the IDE toolbar, in
+     * [layeredPane] coordinates. That area is a layered pane of its own inside the window's one.
+     */
+    private fun toolWindowAreaTop(panel: Component, layeredPane: JLayeredPane): Int {
+        val area = SwingUtilities.getAncestorOfClass(JLayeredPane::class.java, panel) ?: return 0
+        return SwingUtilities.convertPoint(area, 0, 0, layeredPane).y
     }
 
     private fun observe(component: JComponent?) {
@@ -518,8 +521,6 @@ internal class DinoOverlay(private val groundProvider: () -> JComponent?) : JCom
         private const val OVERLAY_HEIGHT = DINO_HEIGHT + HAT_OVERHANG + 180
         private const val METEOR_DROP_HEIGHT = 100.0
         private const val MAX_JUMPS = 2
-        private const val MAX_HEADER_HEIGHT = 80
-        private const val MAX_SIDE_INSETS = 40
         private const val MAX_STEP_MS = 250.0
 
         const val METEOR_FALL_MS = 700.0
