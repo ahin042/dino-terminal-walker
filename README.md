@@ -3,6 +3,8 @@
 
 <img width=100% height=100% alt="Dino Walker" src="https://github.com/user-attachments/assets/051182f6-e5c6-4579-a8fb-1667e0a6f6f4" />
 
+[![Build](https://github.com/ahin042/dino-terminal-walker/actions/workflows/build.yml/badge.svg?branch=main)](https://github.com/ahin042/dino-terminal-walker/actions/workflows/build.yml)
+
 **English** | [한국어](README.ko.md)
 
 A JetBrains IDE plugin that lets a tiny pixel dinosaur walk back and forth along the top edge of your IDE's bottom
