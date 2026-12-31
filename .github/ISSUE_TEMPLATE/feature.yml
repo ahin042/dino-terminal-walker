@@ -1,0 +1,25 @@
+name: 기능 제안 / Feature request
+description: 있으면 좋겠는 기능을 알려 주세요. / Suggest an idea.
+labels: [enhancement]
+body:
+  - type: markdown
+    attributes:
+      value: 한국어와 영어 모두 좋아요. / Korean and English are both fine.
+  - type: textarea
+    id: problem
+    attributes:
+      label: 문제 / Problem
+      description: 어떤 점이 불편했나요? / What is missing or inconvenient?
+    validations:
+      required: true
+  - type: textarea
+    id: solution
+    attributes:
+      label: 원하는 동작 / What you would like
+    validations:
+      required: true
+  - type: textarea
+    id: notes
+    attributes:
+      label: 참고 / Notes
+      description: 다른 방법, 비슷한 플러그인, 그림 등 / Alternatives, similar plugins, sketches and so on
