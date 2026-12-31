@@ -1,0 +1,64 @@
+name: Build
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Build and test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - uses: gradle/actions/setup-gradle@v6
+
+      - run: ./gradlew build buildPlugin
+
+      - uses: actions/upload-artifact@v7
+        with:
+          path: build/distributions/*.zip
+          archive: false
+
+  verify:
+    name: Verify with ${{ matrix.ide }}
+    needs: build
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      # One IDE per job, because they take up a lot of disk space.
+      # Keep in sync with the default list in build.gradle.kts.
+      matrix:
+        ide: [IC-2024.2.6, IU-2026.3, WS-2026.3]
+    steps:
+      # The IDEs don't fit on the disk otherwise.
+      - uses: jlumbroso/free-disk-space@v2.0.0
+        with:
+          preinstalled-runtimes: false
+          large-packages: false
+
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - uses: gradle/actions/setup-gradle@v6
+        with:
+          cache-read-only: true
+
+      - run: ./gradlew verifyPlugin -PverificationIdes=${{ matrix.ide }}
