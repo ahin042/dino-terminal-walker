@@ -2,6 +2,8 @@
 
 <img width=100% height=100% alt="Dino Walker" src="https://github.com/user-attachments/assets/051182f6-e5c6-4579-a8fb-1667e0a6f6f4" />
 
+[![Build](https://github.com/ahin042/dino-terminal-walker/actions/workflows/build.yml/badge.svg?branch=main)](https://github.com/ahin042/dino-terminal-walker/actions/workflows/build.yml)
+
 [English](README.md) | **한국어**
 
 터미널, 실행, 디버그, CMake 등 IDE 하단 도구 창의 상단 가장자리를 따라 작은 픽셀 공룡이 좌우로 걸어 다니게 해 주는
