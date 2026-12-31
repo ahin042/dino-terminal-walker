@@ -1,0 +1,45 @@
+name: 버그 신고 / Bug report
+description: 제대로 동작하지 않는 것을 알려 주세요. / Report something that doesn't work.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: 한국어와 영어 모두 좋아요. / Korean and English are both fine.
+  - type: textarea
+    id: problem
+    attributes:
+      label: 문제 / Problem
+      description: 무슨 일이 일어났나요? 화면 사진이 있으면 끌어다 놓아 주세요. / What happened? You can drop screenshots here.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: 확인 방법 / Steps to reproduce
+      value: |
+        1. 
+        2. 
+        3. 
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: 기대 동작 / Expected behavior
+  - type: textarea
+    id: environment
+    attributes:
+      label: 환경 / Environment
+      description: IDE 버전은 About 창에 있어요. / The About window of your IDE shows its version.
+      value: |
+        - 플러그인 버전 / Plugin version: 
+        - IDE와 버전 / IDE and version: 
+        - 운영체제 / OS: 
+    validations:
+      required: true
+  - type: textarea
+    id: log
+    attributes:
+      label: 오류 로그 / Error log
+      description: 비밀번호나 토큰은 지우고 올려 주세요. / Remove passwords and tokens first.
+      render: text
