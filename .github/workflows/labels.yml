@@ -1,0 +1,77 @@
+name: Labels
+
+on:
+  push:
+    branches: [main]
+    paths: [.github/workflows/labels.yml]
+  # Works for pull requests from forks too. Never check out their code here.
+  pull_request_target:
+    types: [opened, edited, reopened, synchronize]
+  workflow_dispatch:
+
+permissions:
+  issues: write
+  pull-requests: write
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+env:
+  GH_TOKEN: ${{ github.token }}
+  GH_REPO: ${{ github.repository }}
+
+jobs:
+  label:
+    name: Label pull requests
+    runs-on: ubuntu-latest
+    steps:
+      - name: Create the labels
+        if: github.event_name != 'pull_request_target'
+        run: |
+          label() { gh label create "$1" --color "$2" --description "$3" --force; }
+          label size/XS 3CBF00 "Changes 0-9 lines"
+          label size/S 5D9801 "Changes 10-29 lines"
+          label size/M 7F7203 "Changes 30-99 lines"
+          label size/L A14C05 "Changes 100-499 lines"
+          label size/XL C32607 "Changes 500 lines or more"
+          label refactor D4C5F9 "Better code or performance, same behavior"
+          label test BFD4F2 "Adds or changes tests"
+          label build FEF2C0 "Build, CI or dependencies"
+
+      # Labels one pull request, or all of them when there is no pull request event.
+      - name: Label by size and title
+        env:
+          PR: ${{ github.event.pull_request.number }}
+        run: |
+          for number in ${PR:-$(gh pr list --state all --limit 1000 --json number --jq '.[].number')}; do
+            read -r lines title < <(gh api "repos/$GH_REPO/pulls/$number" --jq '"\(.additions + .deletions) \(.title)"')
+
+            if (( lines < 10 )); then size=size/XS
+            elif (( lines < 30 )); then size=size/S
+            elif (( lines < 100 )); then size=size/M
+            elif (( lines < 500 )); then size=size/L
+            else size=size/XL
+            fi
+
+            type=
+            if [[ $title =~ ^([a-z]+)(\(.*\))?!?: ]]; then
+              case ${BASH_REMATCH[1]} in
+                feat) type=enhancement ;;
+                fix) type=bug ;;
+                docs) type=documentation ;;
+                refactor | perf) type=refactor ;;
+                test) type=test ;;
+                build | ci) type=build ;;
+              esac
+            fi
+
+            labels="repos/$GH_REPO/issues/$number/labels"
+            for old in $(gh api "$labels" --jq '.[].name | select(startswith("size/"))'); do
+              if [[ $old != "$size" ]]; then
+                gh api --method DELETE "$labels/${old/\//%2F}" --silent
+              fi
+            done
+            gh api --method POST "$labels" -f "labels[]=$size" ${type:+-f "labels[]=$type"} --silent
+            echo "#$number: $lines lines, $size $type"
+          done
