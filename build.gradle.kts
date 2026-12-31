@@ -1,4 +1,3 @@
-import org.jetbrains.intellij.platform.gradle.IntelliJPlatformType
 import org.jetbrains.intellij.platform.gradle.tasks.VerifyPluginTask.FailureLevel
 import org.jetbrains.kotlin.gradle.dsl.JvmDefaultMode
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
@@ -53,9 +52,12 @@ intellijPlatform {
         // Scheduled-for-removal, internal and experimental usages still fail the build.
         failureLevel = FailureLevel.ALL.filterNot { it == FailureLevel.DEPRECATED_API_USAGES }
         ides {
-            create(IntelliJPlatformType.IntellijIdeaCommunity, "2024.2.6")
-            create(IntelliJPlatformType.IntellijIdeaUltimate, "2026.3")
-            create(IntelliJPlatformType.WebStorm, "2026.3")
+            // Checks all of these by default. CI passes one IDE per job: -PverificationIdes=IU-2026.3
+            create(
+                providers.gradleProperty("verificationIdes")
+                    .orElse("IC-2024.2.6,IU-2026.3,WS-2026.3")
+                    .map { it.split(',') }
+            )
         }
     }
 }
